@@ -65,9 +65,13 @@ function copyTreeDeterministic(from: string, to: string): void {
 
 function main(): void {
   // Start from a clean output directory so a stale file from an earlier
-  // run can never leak into this one.
-  rmSync(out, { recursive: true, force: true });
+  // run can never leak into this one. The grader's output directory is
+  // a mount point the program may not delete: clear only the entries
+  // inside it, never the directory itself.
   mkdirSync(out, { recursive: true });
+  for (const name of readdirSync(out)) {
+    rmSync(join(out, name), { recursive: true, force: true });
+  }
 
   const gameDir = join(here, 'game');
   if (!existsSync(join(gameDir, 'index.html'))) {
